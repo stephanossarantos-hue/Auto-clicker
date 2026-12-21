@@ -1,10 +1,19 @@
-name: Build NeClicker APK
+
+name: Build and Release NeClicker APK
 
 on:
-  workflow_dispatch:
   push:
-    branches:
-      - main
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Release tag (for example v1.0.0)'
+        required: true
+        type: string
+
+permissions:
+  contents: write
 
 jobs:
   build:
@@ -13,6 +22,8 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: Set up Java
         uses: actions/setup-java@v4
@@ -26,11 +37,23 @@ jobs:
       - name: Build APK
         run: |
           chmod +x gradlew
-          ./gradlew assembleDebug
+          ./gradlew assembleRelease
 
-      - name: Upload APK
-        uses: actions/upload-artifact@v4
-        with:
-          name: NeClicker-APK
-          path: app/build/outputs/apk/debug/*.apk
-          if-no-files-found: error
+      - name: Prepare release APK
+        run: |
+          mkdir -p release
+          find app/build/outputs/apk/release -name "*.apk" -exec cp {} release/NeClicker.apk \;
+
+      - name: Create GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            TAG="${{ inputs.tag }}"
+          else
+            TAG="${GITHUB_REF_NAME}"
+          fi
+
+          gh release create "$TAG" release/NeClicker.apk \
+            --title "NeClicker $TAG" \
+            --generate-notes
