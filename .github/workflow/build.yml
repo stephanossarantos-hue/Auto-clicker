@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: 'Release tag (example: v1.0.1)'
+        description: 'Release tag (example: v1.0.2)'
         required: true
         type: string
 
@@ -32,21 +32,18 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
 
-      - name: Build release APK
+      - name: Build debug APK
         run: |
           chmod +x gradlew
-          ./gradlew assembleRelease
+          ./gradlew assembleDebug
 
-      - name: Find and prepare APK
+      - name: Find APK
         run: |
           mkdir -p release
-          find app/build/outputs -type f -name "*.apk" -print
-
-          APK=$(find app/build/outputs/apk/release -type f -name "*.apk" | head -n 1)
+          APK=$(find . -type f -path "*/build/outputs/apk/*/*.apk" | head -n 1)
 
           if [ -z "$APK" ]; then
-            echo "ERROR: No release APK was generated."
-            echo "Check the Gradle build logs."
+            echo "No APK found!"
             exit 1
           fi
 
