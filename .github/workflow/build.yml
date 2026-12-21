@@ -1,16 +1,11 @@
 
-name: Build and Release NeClicker APK
+name: Build and Publish NeClicker
 
 on:
   push:
-    tags:
-      - 'v*'
+    branches:
+      - main
   workflow_dispatch:
-    inputs:
-      tag:
-        description: 'Release tag (example: v1.0.2)'
-        required: true
-        type: string
 
 permissions:
   contents: write
@@ -20,50 +15,42 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout repository
+      - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Set up Java
+      - name: Setup Java
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
 
-      - name: Set up Gradle
+      - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
 
-      - name: Build debug APK
+      - name: Build APK
         run: |
           chmod +x gradlew
           ./gradlew assembleDebug
 
-      - name: Find APK
+      - name: Check APK
         run: |
-          mkdir -p release
-          APK=$(find . -type f -path "*/build/outputs/apk/*/*.apk" | head -n 1)
+          APK="app/build/outputs/apk/debug/app-debug.apk"
 
-          if [ -z "$APK" ]; then
-            echo "No APK found!"
+          if [ ! -f "$APK" ]; then
+            echo "APK NOT FOUND!"
+            find . -name "*.apk"
             exit 1
           fi
 
+          mkdir -p release
           cp "$APK" release/NeClicker.apk
-          ls -lh release/NeClicker.apk
 
-      - name: Publish APK to GitHub Release
+      - name: Create GitHub Release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
-            TAG="${{ inputs.tag }}"
-          else
-            TAG="${GITHUB_REF_NAME}"
-          fi
+          TAG="build-${GITHUB_RUN_NUMBER}"
 
-          if gh release view "$TAG" >/dev/null 2>&1; then
-            gh release upload "$TAG" release/NeClicker.apk --clobber
-          else
-            gh release create "$TAG" release/NeClicker.apk \
-              --title "NeClicker $TAG" \
-              --generate-notes
-          fi
+          gh release create "$TAG" release/NeClicker.apk \
+            --title "NeClicker Build ${GITHUB_RUN_NUMBER}" \
+            --notes "Automatically built NeClicker APK."
