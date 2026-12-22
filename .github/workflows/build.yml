@@ -26,6 +26,8 @@ jobs:
 
       - name: Build APK
         run: |
+          exec > >(tee "$RUNNER_TEMP/build.log") 2>&1
+
           build() (
             SETTINGS=$(find . -name 'settings.gradle' -o -name 'settings.gradle.kts' | head -n 1)
             cd "$(dirname "$SETTINGS")"
@@ -84,6 +86,15 @@ jobs:
             build
           fi
 
+      - name: Show error
+        if: failure()
+        run: |
+          {
+            echo '```'
+            grep -E -A12 'What went wrong|^e: ' "$RUNNER_TEMP/build.log" | head -n 60
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
       - name: Collect APK
         run: |
           APK=$(find . -type f -name '*debug*.apk' | head -n 1)
@@ -104,3 +115,4 @@ jobs:
             --target "$GITHUB_SHA" \
             --title "NeClicker Build ${GITHUB_RUN_NUMBER}" \
             --notes "Automatically built NeClicker APK."
+          
