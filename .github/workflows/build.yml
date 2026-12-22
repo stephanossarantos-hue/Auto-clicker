@@ -33,7 +33,7 @@ jobs:
           cp strings.xml $SRC/res/values/
           cp acc.xml $SRC/res/xml/
           echo '<resources><string name="app_name">NeClicker</string></resources>' > $SRC/res/values/name.xml
-          convert AutoClicker.png -resize 512x512 PNG32:$SRC/res/drawable/icon.png
+                    cp AutoClicker.png $SRC/res/drawable/icon.jpg
           cat > app/build.gradle <<'EOF'
           plugins { id 'com.android.application' }
           android {
