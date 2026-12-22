@@ -1,10 +1,8 @@
-
 name: Build and Publish NeClicker
 
 on:
   push:
-    branches:
-      - main
+    branches: [main, master]
   workflow_dispatch:
 
 permissions:
@@ -26,22 +24,34 @@ jobs:
 
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.13'
 
       - name: Build APK
         run: |
-          chmod +x gradlew
-          ./gradlew assembleDebug
-
-      - name: Check APK
-        run: |
-          APK="app/build/outputs/apk/debug/app-debug.apk"
-
-          if [ ! -f "$APK" ]; then
-            echo "APK NOT FOUND!"
-            find . -name "*.apk"
+          SETTINGS=$(find . -name 'settings.gradle' -o -name 'settings.gradle.kts' | head -n 1)
+          if [ -z "$SETTINGS" ]; then
+            echo "::error::No settings.gradle found. Is the Android project uploaded?"
+            ls -R
             exit 1
           fi
+          cd "$(dirname "$SETTINGS")"
 
+          if [ -f gradlew ] && [ -f gradle/wrapper/gradle-wrapper.jar ]; then
+            sed -i 's/\r$//' gradlew
+            chmod +x gradlew
+            ./gradlew assembleDebug --stacktrace
+          else
+            gradle assembleDebug --stacktrace
+          fi
+
+      - name: Collect APK
+        run: |
+          APK=$(find . -path '*/outputs/apk/debug/*.apk' | head -n 1)
+          if [ -z "$APK" ]; then
+            echo "::error::APK not found"
+            exit 1
+          fi
           mkdir -p release
           cp "$APK" release/NeClicker.apk
 
@@ -49,8 +59,6 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          TAG="build-${GITHUB_RUN_NUMBER}"
-
-          gh release create "$TAG" release/NeClicker.apk \
+          gh release create "build-${GITHUB_RUN_NUMBER}-${GITHUB_RUN_ATTEMPT}" release/NeClicker.apk \
             --title "NeClicker Build ${GITHUB_RUN_NUMBER}" \
             --notes "Automatically built NeClicker APK."
