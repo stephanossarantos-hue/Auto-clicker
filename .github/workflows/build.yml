@@ -27,16 +27,27 @@ jobs:
         with:
           gradle-version: '8.13'
 
+      - name: Set app icon
+        run: |
+          ICON=$(find . -iname 'AutoClicker.png' | head -n 1)
+          MANIFEST=$(grep -rl '<application' --include=AndroidManifest.xml . | grep '/src/main/' | head -n 1)
+          if [ -z "$ICON" ] || [ -z "$MANIFEST" ]; then
+            echo "::error::AutoClicker.png or AndroidManifest.xml not found"
+            exit 1
+          fi
+          RES="$(dirname "$MANIFEST")/res/drawable-nodpi"
+          mkdir -p "$RES"
+          cp "$ICON" "$RES/autoclicker_icon.png"
+          sed -i -E 's#android:(icon|roundIcon)="[^"]*"##g; s#<application#<application android:icon="@drawable/autoclicker_icon" android:roundIcon="@drawable/autoclicker_icon"#' "$MANIFEST"
+
       - name: Build APK
         run: |
           SETTINGS=$(find . -name 'settings.gradle' -o -name 'settings.gradle.kts' | head -n 1)
           if [ -z "$SETTINGS" ]; then
-            echo "::error::No settings.gradle found. Is the Android project uploaded?"
-            ls -R
+            echo "::error::No settings.gradle found"
             exit 1
           fi
           cd "$(dirname "$SETTINGS")"
-
           if [ -f gradlew ] && [ -f gradle/wrapper/gradle-wrapper.jar ]; then
             sed -i 's/\r$//' gradlew
             chmod +x gradlew
@@ -55,10 +66,18 @@ jobs:
           mkdir -p release
           cp "$APK" release/NeClicker.apk
 
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: NeClicker
+          path: release/NeClicker.apk
+
       - name: Create GitHub Release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release create "build-${GITHUB_RUN_NUMBER}-${GITHUB_RUN_ATTEMPT}" release/NeClicker.apk \
+            --repo "$GITHUB_REPOSITORY" \
+            --target "$GITHUB_SHA" \
             --title "NeClicker Build ${GITHUB_RUN_NUMBER}" \
             --notes "Automatically built NeClicker APK."
