@@ -7,7 +7,7 @@ Auto Clicker
   <br>
   Automate repetitive screen interactions with ease.
 </p><p align="center">
-  <a href="https://github.com/stephanossarantos-hue/Auto-clicker/releases/latest">
+  <a href="https://github.com/stephanossarantos-hue/Auto-clicker/releases">
     <img src="https://img.shields.io/github/v/release/stephanossarantos-hue/Auto-clicker?style=for-the-badge&label=LATEST%20VERSION" alt="Latest Version">
   </a>
   <a href="https://img.shields.io/github/downloads/stephanossarantos-hue/Auto-clicker/total">
@@ -35,30 +35,30 @@ Designed with simplicity and usability in mind, it provides a convenient way to 
 Get the latest available version of Auto Clicker.
 
 <p align="center">
-  <a href="https://github.com/stephanossarantos-hue/Auto-clicker/releases/latest/download/AutoClicker.apk">
+  <a href="https://github.com/stephanossarantos-hue/Auto-clicker/releases">
     <img src="https://img.shields.io/badge/DOWNLOAD%20LATEST%20APK-2563EB?style=for-the-badge&logo=android&logoColor=white" alt="Download Latest APK">
   </a>
 </p><p align="center">
-  <a href="https://github.com/stephanossarantos-hue/Auto-clicker/releases/latest">Latest Release</a>
-  ·
-  <a href="https://github.com/stephanossarantos-hue/Auto-clicker/releases">All Releases</a>
-</p>The direct download link automatically targets the APK attached to the latest published GitHub release.
+  <a href="https://github.com/stephanossarantos-hue/Auto-clicker/releases">View All Releases</a>
+</p>📦 How to download
 
-Required APK filename:
+1. Open the Releases page.
+2. Select the latest published release.
+3. Find the APK under Assets.
+4. Click the APK to download it.
+5. Install it on your Android device.
 
-"AutoClicker.apk"
-
-Make sure every new release contains the APK with this exact filename.
+Note: APK files must be attached to GitHub Releases. Files uploaded directly to the repository are not automatically available through the Releases download system.
 
 ⚠️ Download Troubleshooting
 
 Status| Description
-✅ Download available| The APK is available for download.
-❌ 404 Not Found| The APK is missing or incorrectly named.
-⚠️ No release found| No public release has been published yet.
-🔄 Download failed| Check your internet connection or try the Releases page.
+✅ APK available| Download the APK from release assets.
+❌ No APK found| The release does not contain an APK file.
+⚠️ No releases found| No public release has been published yet.
+🔄 Download failed| Check your internet connection and try again.
 
-If the direct download does not work, visit the "GitHub Releases page" (https://github.com/stephanossarantos-hue/Auto-clicker/releases) and download the APK manually.
+If you cannot find the APK, visit the "GitHub Releases page" (https://github.com/stephanossarantos-hue/Auto-clicker/releases).
 
 📲 Installation
 
@@ -89,9 +89,10 @@ New versions are distributed through GitHub Releases.
 
 To get the latest version:
 
-1. Visit the download section.
-2. Download the newest APK.
-3. Install the updated version.
+1. Visit the Releases page.
+2. Select the newest published release.
+3. Download the APK from its Assets section.
+4. Install the updated version.
 
 Check the release notes for information about new features, improvements, and fixes.
 
